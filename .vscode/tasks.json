@@ -1,0 +1,22 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Qdrant: Run Docker",
+      "type": "shell",
+      "command": "docker",
+      "args": [
+        "run",
+        "-p", "6333:6333",
+        "-p", "6334:6334",
+        "-v", "qdrant_storage:/qdrant/storage",
+        "qdrant/qdrant"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run FastAPI (uvicorn)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/.venv/bin/uvicorn",
+      "args": [
+        "dnd.app:app",
+        "--reload",
+        "--host", "127.0.0.1",
+        "--port", "8005"
+      ],
+      "console": "integratedTerminal",
+      "env": {
+        "LLM_PROVIDER": "ollama",
+        "OLLAMA_MODEL": "llama3.1:8b-instruct-q4_0",
+        "EMB_MODEL": "bge-small-en-v1.5",
+        "LANGCHAIN_TRACING_V2": "true",
+        "LANGCHAIN_API_KEY": ""
+      },
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Debug app.py (main)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/dnd/app.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "LLM_PROVIDER": "ollama",
+        "OLLAMA_MODEL": "llama3.1:8b-instruct-q4_0",
+        "EMB_MODEL": "bge-small-en-v1.5"
+      },
+      "justMyCode": true
+    },
+    {
+      "name": "Qdrant: Debug collection",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/dnd/qdrant.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "LLM_PROVIDER": "ollama",
+        "OLLAMA_MODEL": "llama3.1:8b-instruct-q4_0",
+        "EMB_MODEL": "bge-small-en-v1.5"
+      },
+      "justMyCode": true
+    },
+    {
+      "name": "Qdrant: Clean collection",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/dnd/qdrant.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "LLM_PROVIDER": "ollama",
+        "OLLAMA_MODEL": "llama3.1:8b-instruct-q4_0",
+        "EMB_MODEL": "bge-small-en-v1.5"
+      },
+      "args": [
+        "--name",
+        "dnd-srd",
+        "--clear"
+      ],
+      "justMyCode": true
+    }
+  ]
+}
