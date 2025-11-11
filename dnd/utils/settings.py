@@ -14,8 +14,8 @@ class Settings:
     emb_model: str = "BAAI/bge-small-en-v1.5"
     emb_batch_size: int = 128
 
-    chunk_chars: int = 1200
-    chunk_overlap: int = 120
+    chunk_chars: int = 1600
+    chunk_overlap: int = 160
     max_concurrency: int = 8
 
 settings = Settings()

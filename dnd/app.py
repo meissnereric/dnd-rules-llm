@@ -62,7 +62,7 @@ from rich import print as rprint
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
-from dnd.utils.utils import load_pdf_pages, clean_pdf_text, stitch_page_runs, extract_pages_with_headings
+from dnd.utils.utils import load_pdf_pages, clean_pdf_text
 
 from dnd.utils.settings import settings
 from dnd.qdrant import qdrant
@@ -90,21 +90,18 @@ async def ingest_srd(req: IngestSRDRequest):
     docs: List[Document] = []
     for fp in paths:
         if fp.endswith(".pdf"):
-            # Tuned pdfplumber extraction
-            # Prefer heading-aware extraction to preserve structure
-            pages_raw = extract_pages_with_headings(fp, size_boost=1.2)
-            # Clean each page, then stitch across page boundaries
+            # Simple, robust per-page extraction (avoids cross-page/column mixing)
+            pages_raw = load_pdf_pages(fp, x_tolerance=3.0, y_tolerance=4.0, use_text_flow=False)
             cleaned_pages = [clean_pdf_text(p).strip() for p in pages_raw]
-            non_empty = [t for t in cleaned_pages if t]
-            stitched = stitch_page_runs(non_empty).strip() if non_empty else ""
+            non_empty = [(i + 1, t) for i, t in enumerate(cleaned_pages) if t]
             n_pages = len(cleaned_pages)
-            avg_len = (sum(len(t) for t in non_empty) / max(1, len(non_empty))) if n_pages else 0
-            rprint(f"[blue]PDF ingest[/blue] {fp}: pages={n_pages}, avg_len={avg_len:.1f}, stitched_len={len(stitched)}")
-            if stitched:
+            avg_len = (sum(len(t) for _, t in non_empty) / max(1, len(non_empty))) if n_pages else 0
+            rprint(f"[blue]PDF ingest[/blue] {fp}: pages={n_pages}, avg_len={avg_len:.1f}, per_page_docs={len(non_empty)}")
+            for page_no, text in non_empty:
                 docs.append(
                     Document(
-                        page_content=stitched,
-                        metadata={"source": "dnd-srd", "path": fp},
+                        page_content=text,
+                        metadata={"source": "dnd-srd", "path": fp, "page": page_no},
                     )
                 )
         else:
@@ -158,5 +155,6 @@ async def play(req: PlayRequest):
 # 5) Fine-tuning: export conversations from /play and run lightweight SFT on small models (e.g., LoRA on 3B/7B) for rules adherence and style.
 
 if __name__ == "__main__":
-    req = IngestSRDRequest(paths=["./docs/SRD-OGL_V51_small.pdf"])
+    # req = IngestSRDRequest(paths=["./docs/SRD-OGL_V51_small.pdf"])
+    req = IngestSRDRequest(paths=["./docs/srd_ogl_v51/*.pdf"])
     asyncio.run(ingest_srd(req))
